@@ -23,7 +23,7 @@ It also maintains a Knowledge Repository containing important information extrac
 - **AI meeting analysis:** Generates structured reports from transcripts.
 - **Knowledge Repository:** Stores important decisions, solutions, technologies, problems, and lessons extracted from meetings.
 - **AI Knowledge Search:** Allows users to ask questions about information saved in the repository.
-- **Project management dashboard:** Provides access to projects, meetings, AI updates, and saved knowledge.
+- **Project management dashboard:** Create project workspaces and access meetings, AI updates, tasks, and saved knowledge.
 - **Local AI processing:** Uses Ollama with the Llama 3.2 model instead of relying on a hosted AI API.
 
 ## Technology Stack
@@ -96,37 +96,49 @@ ollama pull llama3.2
 
 ### 3. Start the Spring Boot Backend
 
-Open a terminal:
+Open a VS Code terminal (PowerShell):
 
 ```powershell
-cd "C:\Users\JV\Desktop\ProjectPulse AI\backend"
-$env:DB_PASSWORD="YOUR_POSTGRES_PASSWORD"
-java -jar target\projectpulse-backend-0.0.1-SNAPSHOT.jar
+cd backend
+$env:DB_USERNAME="postgres"
+$env:DB_PASSWORD=Read-Host "Enter your PostgreSQL password"
+.\mvnw.cmd spring-boot:run
 ```
 
-Replace `YOUR_POSTGRES_PASSWORD` with your PostgreSQL password.
+Use your actual PostgreSQL username if it is not `postgres`. Keep this terminal open. The first Maven run may take a few minutes to download dependencies.
 
 Backend address: `http://localhost:8080`
 
 ### 4. Start the Transcription Service
 
-Open another terminal:
+Open a second VS Code terminal:
 
 ```powershell
-cd "C:\Users\JV\Desktop\ProjectPulse AI\transcription_service"
+cd transcription_service
+py -3 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
 python -m uvicorn app:app --host 127.0.0.1 --port 8000
 ```
 
+Keep this terminal open. The first Faster-Whisper run may download its model. FFmpeg must also be installed and available on PATH for video transcription.
+
 Transcription service address: `http://127.0.0.1:8000`
 
-### 5. Start the Frontend
+### 5. Configure and Start the Frontend
 
-Open another terminal:
+Open a third VS Code terminal:
 
 ```powershell
-cd "C:\Users\JV\Desktop\ProjectPulse AI\frontend"
+cd frontend
+Copy-Item .env.example .env
+npm install
 npm.cmd run dev
 ```
+
+If `.env` already exists, do not overwrite it; check that it contains the three local URLs from `.env.example`.
+
+Open `http://localhost:5173` in Chrome. Keep all three terminals running while presenting.
 
 Open the application in your browser:
 

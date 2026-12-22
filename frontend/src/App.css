@@ -288,13 +288,21 @@ select {
 .content-card input[type="file"],
 .content-card select,
 .modal input,
-.modal select {
+.modal select,
+.modal textarea {
   width: 100%;
+  box-sizing: border-box;
   padding: 13px;
   border: 1px solid #dbe3e9;
   border-radius: 9px;
   background: #fff;
+  color: #172238;
+  font: inherit;
   margin-bottom: 12px;
+}
+
+.modal textarea {
+  resize: vertical;
 }
 
 .upload-btn {

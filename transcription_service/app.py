@@ -1,4 +1,5 @@
-﻿import os
+import os
+import shutil
 import tempfile
 import subprocess
 
@@ -14,8 +15,12 @@ app = FastAPI(title="ProjectPulse Transcription Service")
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
-        "http://localhost:5173",
-        "http://127.0.0.1:5173",
+        origin.strip()
+        for origin in os.getenv(
+            "FRONTEND_ORIGINS",
+            "http://localhost:5173,http://127.0.0.1:5173"
+        ).split(",")
+        if origin.strip()
     ],
     allow_credentials=True,
     allow_methods=["*"],
@@ -23,10 +28,7 @@ app.add_middleware(
 )
 
 # FFmpeg installation path
-FFMPEG_PATH = (
-    r"C:\Users\JV\Downloads\ffmpeg-9.1-essentials_build"
-    r"\ffmpeg-9.1-essentials_build\bin\ffmpeg.exe"
-)
+FFMPEG_PATH = os.getenv("FFMPEG_PATH") or shutil.which("ffmpeg") or "ffmpeg"
 
 # Load Whisper
 model = WhisperModel(
