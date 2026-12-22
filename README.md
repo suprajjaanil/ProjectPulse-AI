@@ -23,7 +23,7 @@ It also maintains a Knowledge Repository containing important information extrac
 - **AI meeting analysis:** Generates structured reports from transcripts.
 - **Knowledge Repository:** Stores important decisions, solutions, technologies, problems, and lessons extracted from meetings.
 - **AI Knowledge Search:** Allows users to ask questions about information saved in the repository.
-- **Project management dashboard:** Provides access to projects, meetings, AI updates, and saved knowledge.
+- **Project management dashboard:** Create project workspaces and access meetings, AI updates, tasks, and saved knowledge.
 - **Local AI processing:** Uses Ollama with the Llama 3.2 model instead of relying on a hosted AI API.
 
 ## Technology Stack
@@ -100,11 +100,12 @@ Open a terminal:
 
 ```powershell
 cd "C:\Users\JV\Desktop\ProjectPulse AI\backend"
+$env:DB_USERNAME="postgres"
 $env:DB_PASSWORD="YOUR_POSTGRES_PASSWORD"
 java -jar target\projectpulse-backend-0.0.1-SNAPSHOT.jar
 ```
 
-Replace `YOUR_POSTGRES_PASSWORD` with your PostgreSQL password.
+Set `DB_USERNAME` and `DB_PASSWORD` to your local PostgreSQL credentials. The password is read from the environment and is not stored in the repository.
 
 Backend address: `http://localhost:8080`
 
@@ -119,7 +120,11 @@ python -m uvicorn app:app --host 127.0.0.1 --port 8000
 
 Transcription service address: `http://127.0.0.1:8000`
 
-### 5. Start the Frontend
+### 5. Configure the Frontend
+
+Copy `.env.example` to `.env` in the `frontend` folder. For local development, the defaults are suitable. If you use public tunnels, set `VITE_API_URL`, `VITE_TRANSCRIPTION_API_URL`, and `VITE_FRONTEND_URL` to the corresponding reachable URLs before starting Vite.
+
+### 6. Start the Frontend
 
 Open another terminal:
 
