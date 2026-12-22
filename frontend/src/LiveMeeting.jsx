@@ -208,6 +208,41 @@ const loadSession = useCallback(async (id, quiet = false) => {
     }
   }, [notes, myName, meetingTitle]);
 
+  async function endMeeting() {
+    if (!meetingId || !activeSession) return;
+    if (!window.confirm("End this meeting session? Participants will no longer be able to join.")) return;
+
+    setBusy(true);
+    try {
+      const data = normalize(
+        await request(`${API}/api/live-meetings/${meetingId}/end`, {
+          method: "POST",
+        })
+      );
+      setSession(data);
+      setElapsed(Number(data?.elapsedSeconds) || 0);
+      setMessage("Meeting ended successfully. You can return to the meeting list and create or start another meeting.");
+    } catch (e) {
+      setMessage(`Could not end meeting: ${e.message}`);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function returnToMeetingList() {
+    setSession(null);
+    setSelectedMeeting("");
+    setNotes("");
+    setMyName("");
+    setParticipantName("");
+    setNotifyPerson("");
+    setElapsed(0);
+    setMessage("Choose a meeting to start a new session.");
+    const url = new URL(window.location.href);
+    url.searchParams.delete("joinMeeting");
+    window.history.replaceState({}, "", url);
+  }
+
   async function startMeeting() {
     if (!selectedMeeting) {
       setMessage("Select an existing meeting first.");
@@ -528,16 +563,32 @@ const loadSession = useCallback(async (id, quiet = false) => {
                 marginTop: 15,
               }}
             >
-              <button className="primary-btn" onClick={copyInvite}>
-                Copy invitation link
-              </button>
+              {activeSession && (
+                <button className="primary-btn" onClick={copyInvite}>
+                  Copy invitation link
+                </button>
+              )}
 
               <span style={{ ...buttonStyle, cursor: "default" }}>
                 {presentCount}/{participants.length} joined
               </span>
+
+              {activeSession ? (
+                <button
+                  style={{ ...buttonStyle, background: "rgba(190,65,65,.22)", borderColor: "rgba(255,100,100,.45)" }}
+                  onClick={endMeeting}
+                  disabled={busy}
+                >
+                  {busy ? "Ending..." : "End Meeting"}
+                </button>
+              ) : (
+                <button className="primary-btn" onClick={returnToMeetingList}>
+                  Back to Meetings
+                </button>
+              )}
             </div>
 
-            {!myName && (
+            {activeSession && !myName && (
               <div
                 style={{
                   maxWidth: 440,
@@ -562,7 +613,7 @@ const loadSession = useCallback(async (id, quiet = false) => {
               </div>
             )}
 
-            {myName && (
+            {activeSession && myName && (
               <p style={{ color: "#8fe0b5" }}>
                 Joined as {myName}
               </p>
