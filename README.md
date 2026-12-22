@@ -96,42 +96,49 @@ ollama pull llama3.2
 
 ### 3. Start the Spring Boot Backend
 
-Open a terminal:
+Open a VS Code terminal (PowerShell):
 
 ```powershell
-cd "C:\Users\JV\Desktop\ProjectPulse AI\backend"
+cd backend
 $env:DB_USERNAME="postgres"
-$env:DB_PASSWORD="YOUR_POSTGRES_PASSWORD"
-java -jar target\projectpulse-backend-0.0.1-SNAPSHOT.jar
+$env:DB_PASSWORD=Read-Host "Enter your PostgreSQL password"
+.\mvnw.cmd spring-boot:run
 ```
 
-Set `DB_USERNAME` and `DB_PASSWORD` to your local PostgreSQL credentials. The password is read from the environment and is not stored in the repository.
+Use your actual PostgreSQL username if it is not `postgres`. Keep this terminal open. The first Maven run may take a few minutes to download dependencies.
 
 Backend address: `http://localhost:8080`
 
 ### 4. Start the Transcription Service
 
-Open another terminal:
+Open a second VS Code terminal:
 
 ```powershell
-cd "C:\Users\JV\Desktop\ProjectPulse AI\transcription_service"
+cd transcription_service
+py -3 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
 python -m uvicorn app:app --host 127.0.0.1 --port 8000
 ```
 
+Keep this terminal open. The first Faster-Whisper run may download its model. FFmpeg must also be installed and available on PATH for video transcription.
+
 Transcription service address: `http://127.0.0.1:8000`
 
-### 5. Configure the Frontend
+### 5. Configure and Start the Frontend
 
-Copy `.env.example` to `.env` in the `frontend` folder. For local development, the defaults are suitable. If you use public tunnels, set `VITE_API_URL`, `VITE_TRANSCRIPTION_API_URL`, and `VITE_FRONTEND_URL` to the corresponding reachable URLs before starting Vite.
-
-### 6. Start the Frontend
-
-Open another terminal:
+Open a third VS Code terminal:
 
 ```powershell
-cd "C:\Users\JV\Desktop\ProjectPulse AI\frontend"
+cd frontend
+Copy-Item .env.example .env
+npm install
 npm.cmd run dev
 ```
+
+If `.env` already exists, do not overwrite it; check that it contains the three local URLs from `.env.example`.
+
+Open `http://localhost:5173` in Chrome. Keep all three terminals running while presenting.
 
 Open the application in your browser:
 
