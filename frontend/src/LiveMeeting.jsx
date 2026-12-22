@@ -1,8 +1,8 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
-const API = "https://cache-extended-slackness.ngrok-free.dev";
-const PUBLIC_FRONTEND_URL = "https://tracking-missed-hanging-kernel.trycloudflare.com";
+const API = import.meta.env.VITE_API_URL || "http://localhost:8080";
+const PUBLIC_FRONTEND_URL = import.meta.env.VITE_FRONTEND_URL || window.location.origin;
 
 const panel = {
   background: "rgba(255,255,255,0.035)",
