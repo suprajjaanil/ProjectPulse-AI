@@ -7,6 +7,16 @@ const API = import.meta.env.VITE_API_URL || "http://localhost:8080";
 const TRANSCRIPTION_API =
   import.meta.env.VITE_TRANSCRIPTION_API_URL || "http://127.0.0.1:8000";
 
+async function apiFetch(url, options = {}) {
+  return fetch(url, {
+    ...options,
+    headers: {
+      "ngrok-skip-browser-warning": "true",
+      ...(options.headers || {}),
+    },
+  });
+}
+
 // -------------------- DATE HELPERS --------------------
 
 function formatDate(value) {
@@ -255,8 +265,8 @@ function App() {
   async function loadData() {
     try {
       const [p, m] = await Promise.all([
-        fetch(`${API}/api/projects`),
-        fetch(`${API}/api/meetings`),
+        apiFetch(`${API}/api/projects`),
+        apiFetch(`${API}/api/meetings`),
       ]);
 
       if (!p.ok || !m.ok) {
@@ -290,7 +300,7 @@ function App() {
     setProjectSaving(true);
     setProjectError("");
     try {
-      const response = await fetch(`${API}/api/projects`, {
+      const response = await apiFetch(`${API}/api/projects`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -322,7 +332,7 @@ function App() {
     setKnowledgeError("");
 
     try {
-      const response = await fetch(`${API}/api/knowledge`);
+      const response = await apiFetch(`${API}/api/knowledge`);
 
       if (!response.ok) {
         throw new Error(`Could not load knowledge (${response.status})`);
@@ -358,7 +368,7 @@ function App() {
     setKnowledgeAnswer("");
 
     try {
-      const response = await fetch(`${API}/api/knowledge-search`, {
+      const response = await apiFetch(`${API}/api/knowledge-search`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ question }),
@@ -406,7 +416,7 @@ function App() {
     try {
       setStatus("Creating meeting...");
 
-      const response = await fetch(`${API}/api/meetings`, {
+      const response = await apiFetch(`${API}/api/meetings`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -513,7 +523,7 @@ function App() {
 
       setStatus("Transcription successful. Saving transcript...");
 
-      const saveResponse = await fetch(`${API}/api/transcripts`, {
+      const saveResponse = await apiFetch(`${API}/api/transcripts`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -631,7 +641,7 @@ function App() {
     setTaskError("");
 
     try {
-      const response = await fetch(`${API}/api/tasks`);
+      const response = await apiFetch(`${API}/api/tasks`);
 
       if (!response.ok) {
         throw new Error(`Could not load tasks (${response.status})`);
@@ -661,7 +671,7 @@ function App() {
     setTaskError("");
 
     try {
-      const response = await fetch(`${API}/api/tasks`, {
+      const response = await apiFetch(`${API}/api/tasks`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -704,7 +714,7 @@ function App() {
     setTaskError("");
 
     try {
-      const response = await fetch(`${API}/api/tasks/${taskId}/status`, {
+      const response = await apiFetch(`${API}/api/tasks/${taskId}/status`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ status: newStatus }),
@@ -727,7 +737,7 @@ function App() {
     setTaskError("");
 
     try {
-      const response = await fetch(`${API}/api/tasks/${taskId}`, {
+      const response = await apiFetch(`${API}/api/tasks/${taskId}`, {
         method: "DELETE",
       });
 

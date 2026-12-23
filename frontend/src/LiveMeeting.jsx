@@ -2,7 +2,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 const API = import.meta.env.VITE_API_URL || "http://localhost:8080";
-const PUBLIC_FRONTEND_URL = import.meta.env.VITE_FRONTEND_URL || window.location.origin;
+const configuredFrontendUrl = import.meta.env.VITE_FRONTEND_URL || "";
+const isLocalFrontend = /^(localhost|127\.0\.0\.1)$/i.test(window.location.hostname);
+const PUBLIC_FRONTEND_URL = (
+  isLocalFrontend && configuredFrontendUrl && !/localhost|127\.0\.0\.1/i.test(configuredFrontendUrl)
+    ? configuredFrontendUrl
+    : window.location.origin
+).replace(/\/$/, "");
 
 const panel = {
   background: "rgba(255,255,255,0.035)",
@@ -96,6 +102,7 @@ export default function LiveMeeting({ meetings = [] }) {
       ...options,
       headers: {
         "Content-Type": "application/json",
+        "ngrok-skip-browser-warning": "true",
         ...(options.headers || {}),
       },
     });
